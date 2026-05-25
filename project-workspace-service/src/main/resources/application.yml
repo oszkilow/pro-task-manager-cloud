@@ -1,0 +1,21 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: project-workspace-service
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/pro_workspace_db
+    username: osf_admin
+    password: target_password_2026
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true

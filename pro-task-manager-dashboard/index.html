@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Task Manager - Cloud Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="p-6 font-sans">
+
+    <!-- Encabezado Principal -->
+    <header class="max-w-7xl mx-auto mb-8 flex justify-between items-center border-b border-slate-700 pb-4">
+        <div>
+            <h1 class="text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-indigo-500">
+                PRO TASK MANAGER CLOUD
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Panel de Control de Arquitectura Distribuida</p>
+        </div>
+        <div class="flex gap-3">
+            <span class="px-3 py-1 text-xs font-bold rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 flex items-center gap-1">
+                <span class="h-2 w-2 rounded-full bg-teal-400 animate-pulse"></span> Gateway: 8080
+            </span>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- COLUMNA 1: NEXUS INTELLIGENCE (AI) -->
+        <section class="glass rounded-xl p-5 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold text-slate-200">🧠 Cerebro de IA</h2>
+                    <span class="text-xs bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded border border-indigo-500/30">nexus-service</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-4">Ingresa la descripción de un proyecto para que el LLM genere un desglose predictivo de tareas base.</p>
+                
+                <textarea id="ai-input" rows="4" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-3 text-sm focus:outline-none focus:border-indigo-500 text-slate-300 resize-none" placeholder="Ej: Diseñar plano de Campos Formativos para Preescolar 3..."></textarea>
+                
+                <button onclick="analyzeProject()" id="ai-btn" class="w-full mt-3 bg-indigo-600 hover:bg-indigo-500 transition-colors font-medium text-sm py-2 rounded-lg shadow-lg">
+                    Analizar Idea con IA
+                </button>
+            </div>
+
+            <div class="mt-6 border-t border-slate-700/50 pt-4 flex-grow flex flex-col">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Salida Estructurada (JSON)</h3>
+                <pre id="ai-output" class="bg-slate-950 p-3 rounded-lg text-xs font-mono text-emerald-400 overflow-x-auto flex-grow max-h-60">Esperando petición...</pre>
+            </div>
+        </section>
+
+        <!-- COLUMNA 2: TASK EXECUTION ENGINE (POSTGRES) -->
+        <section class="glass rounded-xl p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-200">🗄️ Motor de Ejecución</h2>
+                <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">engine-service</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Registra nuevas tareas de manera transaccional directamente en la base de datos PostgreSQL.</p>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Título de la Tarea</label>
+                    <input id="task-title" type="text" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-2 text-sm text-slate-300 focus:outline-none focus:border-emerald-500" placeholder="Ej: Configurar esqueleto del microservicio">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">ID del Proyecto</label>
+                    <input id="task-project-id" type="number" class="w-full bg-slate-900/50 border border-slate-700 rounded-lg p-2 text-sm text-slate-300 focus:outline-none focus:border-emerald-500" value="33">
+                </div>
+                <button onclick="createTask()" class="w-full bg-emerald-600 hover:bg-emerald-500 transition-colors font-medium text-sm py-2 rounded-lg shadow-lg">
+                    Persistir y Publicar Evento
+                </button>
+            </div>
+
+            <div class="mt-4 border-t border-slate-700/50 pt-4 flex-grow">
+                <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Última Tarea Registrada</h3>
+                <div id="task-output" class="bg-slate-950 p-3 rounded-lg text-xs font-mono text-slate-300 h-28 overflow-y-auto">
+                    Ninguna tarea procesada en esta sesión.
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA 3: TASK ANALYTICS (KAFKA TELEMETRY) -->
+        <section class="glass rounded-xl p-5 flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-bold text-slate-200">📊 Mapeo y Telemetría</h2>
+                    <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded border border-amber-500/30">analytics-service</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-4">Métricas consolidadas de forma asíncrona consumiendo flujos de eventos desde los tópicos de Apache Kafka.</p>
+                
+                <button onclick="fetchAnalytics()" class="w-full bg-amber-600 hover:bg-amber-500 transition-colors font-medium text-sm py-2 rounded-lg shadow-lg">
+                    Sincronizar Telemetría Real-Time
+                </button>
+            </div>
+
+            <div class="mt-6 border-t border-slate-700/50 pt-4 flex-grow flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Métricas Consolidadas</h3>
+                    <div id="analytics-cards" class="grid grid-cols-1 gap-3 mt-2">
+                        <div class="bg-slate-900/60 border border-slate-800 p-4 rounded-lg flex justify-between items-center">
+                            <span class="text-sm font-medium text-slate-400">Proyecto Objetivo (ID 33):</span>
+                            <span id="metric-counter" class="text-2xl font-black text-amber-400">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Raw Payload</h3>
+                    <pre id="analytics-output" class="bg-slate-950 p-2 rounded-lg text-[10px] font-mono text-amber-300 overflow-x-auto max-h-24">{}</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- LOGIC SCRIPT INTEGRATION -->
+    <script>
+        const GATEWAY_URL = 'http://localhost:8080';
+
+        async function analyzeProject() {
+            const description = document.getElementById('ai-input').value;
+            const output = document.getElementById('ai-output');
+            const btn = document.getElementById('ai-btn');
+            if(!description.trim()) return alert('Escribe una idea válida.');
+
+            btn.disabled = true;
+            btn.innerText = 'Analizando Requerimientos...';
+            output.innerText = 'Conectando con el clúster a través del Gateway...';
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/api/intelligence/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ projectDescription: description })
+                });
+                const data = await response.json();
+                output.innerText = JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.innerText = `Error de conexión:\nEl Gateway rechazó o no encontró el microservicio cognitivo.`;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Analizar Idea con IA';
+            }
+        }
+
+        async function createTask() {
+            const title = document.getElementById('task-title').value;
+            const projectId = document.getElementById('task-project-id').value;
+            const output = document.getElementById('task-output');
+            if(!title.trim() || !projectId) return alert('Completa los campos de la tarea.');
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/api/tasks`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, projectId: parseInt(projectId) })
+                });
+                if(response.status === 201) {
+                    const data = await response.json();
+                    output.innerHTML = `
+                        <div class="text-emerald-400 font-bold">✓ 201 Created</div>
+                        <div>ID: ${data.id}</div>
+                        <div>Título: ${data.title}</div>
+                        <div>Status: <span class="text-amber-400">${data.status}</span></div>
+                    `;
+                    // Auto-sincronizar analíticas después de un segundo para dar margen a Kafka
+                    setTimeout(fetchAnalytics, 1000);
+                } else {
+                    output.innerText = `Error de respuesta: Código ${response.status}`;
+                }
+            } catch (err) {
+                output.innerText = 'Error: No se pudo establecer conexión con el Motor de Ejecución.';
+            }
+        }
+
+        async function fetchAnalytics() {
+            const rawOutput = document.getElementById('analytics-output');
+            const counter = document.getElementById('metric-counter');
+            const projectId = document.getElementById('task-project-id').value || "33";
+
+            try {
+                const response = await fetch(`${GATEWAY_URL}/api/analytics/projects/${projectId}`);
+                const data = await response.json();
+                rawOutput.innerText = JSON.stringify(data, null, 2);
+                
+                if(data && data[projectId]) {
+                    counter.innerText = data[projectId].totalTasksCreated || "0";
+                } else {
+                    counter.innerText = "0";
+                }
+            } catch (err) {
+                rawOutput.innerText = '{\n  "status": "No se pudo obtener la telemetría"\n}';
+            }
+        }
+        
+        // Carga inicial de analíticas
+        window.onload = fetchAnalytics;
+    </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      # Configuramos las rutas para que el Gateway sepa a dónde enviar cada petición
+      routes:
+        # Ruta para las tareas (se comunica con el motor de ejecución)
+        - id: task-execution-route
+          uri: http://task-execution-engine:8082
+          predicates:
+            - Path=/tasks/**
+           filters:
+          - StripPrefix=0 
+        # Ruta para la inteligencia (Nexus AI)
+        - id: nexus-intelligence-route
+          uri: http://intelligence-ai-service:8083
+          predicates:
+            - Path=/ai/**
+
+        # Ruta para analíticas
+        - id: analytics-route
+          uri: http://analytics-consumer-service:8084
+          predicates:
+            - Path=/analytics/**
+
+  # Configuración para permitir CORS globalmente desde el Gateway
+  # Esto ayuda a evitar los bloqueos de seguridad del navegador
+    globalcors:
+      cors-configurations:
+        '[/**]':
+          allowedOrigins: "http://localhost:3000"
+          allowedMethods:
+            - GET
+            - POST
+            - PUT
+            - DELETE
+            - OPTIONS
+          allowedHeaders: "*"
+          allowCredentials: true
+
+# Configuración de logs para que puedas ver si el Gateway recibe las peticiones
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    reactor.netty.http.client: DEBUG

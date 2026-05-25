@@ -1,0 +1,11 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: nexus-intelligence-service
+  
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:mock-key-for-compilation}
+      model: gpt-4o

@@ -1,0 +1,12 @@
+# Carpetas de compilación
+target/
+build/
+bin/
+# IDEs
+.idea/
+.vscode/
+# Logs y temporales
+*.log
+*.tmp
+# Docker
+docker-compose.yml.save

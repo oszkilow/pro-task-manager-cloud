@@ -1,0 +1,26 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: task-execution-engine
+  
+  # Base de datos independiente para mantener el desacoplamiento
+  datasource:
+    url: jdbc:postgresql://postgres-db:5432/pro_tasks_db
+    username: osf_admin
+    password: target_password_2026
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  # Configuracion del productor de eventos de Kafka
+  kafka:
+    bootstrap-servers: kafka:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
